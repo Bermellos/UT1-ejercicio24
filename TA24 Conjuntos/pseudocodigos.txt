@@ -1,0 +1,116 @@
+# UNIÓN
+
+## Especificación en lenguaje natural
+Dadas dos listas ordenadas que representan conjuntos (sin duplicados), la unión produce una nueva lista ordenada que contiene todos los elementos que aparecen en al menos una de las dos listas, sin repeticiones.
+
+## Pre y postcondiciones
+- **Pre:** A y B son listas ordenadas (por el mismo criterio de comparación) y sin elementos duplicados.
+- **Post:** Se retorna una nueva lista C ordenada, sin duplicados, que contiene exactamente los elementos que pertenecen a A o a B (o a ambas).
+
+## Pseudocódigo
+```
+Función union(A: Lista<T>, B: Lista<T>): Lista<T>
+    C ← nueva Lista vacía
+    i ← 0
+    j ← 0
+
+    Mientras i < A.tamaño() Y j < B.tamaño() hacer
+        a ← A.obtener(i)
+        b ← B.obtener(j)
+
+        Si a < b entonces          // a va primero
+            C.agregar(a)
+            i ← i + 1
+        SiNo Si a > b entonces     // b va primero
+            C.agregar(b)
+            j ← j + 1
+        SiNo                       // son iguales, agregar solo uno
+            C.agregar(a)
+            i ← i + 1
+            j ← j + 1
+        FinSi
+    FinMientras
+
+    // Volcar el resto de A
+    Mientras i < A.tamaño() hacer
+        C.agregar(A.obtener(i))
+        i ← i + 1
+    FinMientras
+
+    // Volcar el resto de B
+    Mientras j < B.tamaño() hacer
+        C.agregar(B.obtener(j))
+        j ← j + 1
+    FinMientras
+
+    Retornar C
+FinFunción
+```
+
+## Casos de prueba
+| Caso | A | B | Resultado esperado |
+|------|---|---|-------------------|
+| Ambas vacías | [] | [] | [] |
+| A vacía | [] | [2,4] | [2,4] |
+| B vacía | [1,3] | [] | [1,3] |
+| Sin intersección | [1,3,5] | [2,4,6] | [1,2,3,4,5,6] |
+| Intersección parcial | [1,2,4] | [2,3,4] | [1,2,3,4] |
+| Idénticas | [1,2,3] | [1,2,3] | [1,2,3] |
+| A contiene a B | [1,2,3,4] | [2,4] | [1,2,3,4] |
+
+## Análisis de complejidad
+Cada elemento de A y B es visitado a lo sumo una vez → el bucle principal hace a lo sumo n + m iteraciones.
+
+`agregar(T)` al final de una lista enlazada es O(1) si se mantiene puntero a cola, o O(n) con lista simple; `obtener(i)` en lista enlazada es O(i).
+
+Con lista enlazada sin acceso aleatorio directo, `obtener(i)` cuesta O(i), y se llama n+m veces → O(n² + m²) en el peor caso con lista enlazada.
+
+Con lista basada en arreglo (ArrayList), `obtener(i)` es O(1) → O(n + m).
+
+# INTERSECCIÓN
+
+## Especificación en lenguaje natural
+Dadas dos listas ordenadas que representan conjuntos, la intersección produce una nueva lista ordenada que contiene únicamente los elementos presentes en ambas listas.
+
+## Pre y postcondiciones
+- **Pre:** A y B son listas ordenadas (por el mismo criterio) y sin elementos duplicados.
+- **Post:** Se retorna una nueva lista C ordenada, sin duplicados, que contiene exactamente los elementos que pertenecen a A y a B simultáneamente.
+
+## Pseudocódigo
+```
+Función interseccion(A: Lista<T>, B: Lista<T>): Lista<T>
+    C ← nueva Lista vacía
+    i ← 0
+    j ← 0
+
+    Mientras i < A.tamaño() Y j < B.tamaño() hacer
+        a ← A.obtener(i)
+        b ← B.obtener(j)
+
+        Si a < b entonces
+            i ← i + 1          // a no puede estar en B, avanzar A
+        SiNo Si a > b entonces
+            j ← j + 1          // b no puede estar en A, avanzar B
+        SiNo                   // a == b, elemento común
+            C.agregar(a)
+            i ← i + 1
+            j ← j + 1
+        FinSi
+    FinMientras
+
+    Retornar C
+FinFunción
+```
+
+## Casos de prueba
+| Caso | A | B | Resultado esperado |
+|------|---|---|-------------------|
+| Ambas vacías | [] | [] | [] |
+| A vacía | [] | [1,2] | [] |
+| Sin elementos comunes | [1,3,5] | [2,4,6] | [] |
+| Intersección parcial | [1,2,4] | [2,3,4] | [2,4] |
+| Idénticas | [1,2,3] | [1,2,3] | [1,2,3] |
+| B subconjunto de A | [1,2,3,4] | [2,4] | [2,4] |
+
+## Análisis de complejidad
+Igual al de unión — O(n + m) con arreglo, O(n² + m²) con lista enlazada por el costo de `obtener(i)`.
